@@ -48,7 +48,7 @@
       <div id="peek"></div>
       <div id="note">First load is about 110 MB · then it's cached</div>
     </div>
-    <script src="Build/53848c7f12453ed3878f16a6ce42926f.loader.js"></script>
+    <script src="Build/853d7a88c91353565a4485df0a740659.loader.js"></script>
     <script>
       var canvas = document.querySelector("#unity-canvas"), loader = document.querySelector("#loader"), statusEl = document.querySelector("#status");
       var bar = document.querySelector("#bar"), crayon = document.querySelector("#crayon"), pct = document.querySelector("#pct"), retry = document.querySelector("#retry");
@@ -81,8 +81,8 @@
       function __phStart() { createUnityInstance(canvas, {
         arguments: [],
         dataUrl: window.__phData,
-        frameworkUrl: "Build/5249caf5ffe501ecd55a5597ca694cc1.framework.js.unityweb",
-        codeUrl: "Build/d12eb114762381ed4fdd907a9e058205.wasm.unityweb",
+        frameworkUrl: "Build/d47ee857d94f9d3dae96ed7179b1180d.framework.js.unityweb",
+        codeUrl: "Build/10959fc24a7893d8b8c98012e7c7f0be.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "DefaultCompany",
         productName: "Playtime Heroes",
@@ -95,7 +95,7 @@
 
       // the data file comes in 2 parts (GitHub's 100 MB limit): fetch them, join them, then start
       (function () {
-        var parts = ["Build/189a8d54f1ef3a7fe92f1923186557e7.data.unityweb.part0", "Build/189a8d54f1ef3a7fe92f1923186557e7.data.unityweb.part1"], total = 105580950, got = 0, bufs = [];
+        var parts = ["Build/94c0084fd4617d4f576b6c7383084572.data.unityweb.part0", "Build/94c0084fd4617d4f576b6c7383084572.data.unityweb.part1"], total = 105591471, got = 0, bufs = [];
         function one(i) {
           return fetch(parts[i]).then(function (r) {
             if (!r.ok) throw new Error("HTTP " + r.status);
