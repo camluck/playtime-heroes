@@ -5,43 +5,97 @@
     <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes">
     <title>Playtime Heroes</title>
     <style>
-      /* the whole window is the game; a cozy loading card until it's ready */
+      /* the whole window is the game; until it's ready: a cozy loading card with a crayon drawing the progress line,
+         a tip that changes every few seconds, toys peeking up from the bottom, and a Try again button if it stalls */
       html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #1e1712; }
       #unity-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; background: #1e1712; outline: none; }
       #loader { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-        background: radial-gradient(ellipse at 50% 40%, #3a2a4a 0%, #1e1712 70%); color: #fff6e6;
+        background: radial-gradient(ellipse at 50% 40%, #3a2a4a 0%, #1e1712 70%); color: #fff6e6; overflow: hidden;
         font-family: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, sans-serif; transition: opacity .4s; }
       #loader h1 { margin: 0 0 6px; font-size: clamp(36px, 8vw, 84px); letter-spacing: 2px; color: #ffd84a; text-shadow: 0 5px 0 #2a1f3d; line-height: .95; text-align: center; }
-      #loader p { margin: 0 0 26px; opacity: .75; font-size: clamp(13px, 2vw, 18px); }
-      #bar { width: min(420px, 70vw); height: 16px; border-radius: 10px; background: #2a1f3d; overflow: hidden; box-shadow: inset 0 2px 4px #0006; }
-      #fill { height: 100%; width: 0; border-radius: 10px; background: linear-gradient(90deg, #4aa3ff, #ffd84a, #ff8a3d); transition: width .2s; }
-      #note { margin-top: 12px; font-size: 13px; opacity: .6; }
+      #status { margin: 0 0 30px; opacity: .8; font-size: clamp(14px, 2vw, 19px); text-align: center; max-width: 80vw; }
+      /* the crayon: a paper strip the wax line is drawn on, and the crayon riding at the end of the line */
+      #bar { position: relative; width: min(460px, 72vw); height: 22px; border-radius: 4px; background: #fff6e3;
+        box-shadow: 0 4px 0 #2a1f3d, inset 0 0 0 2px #e8dcc4; }
+      #fill { position: absolute; left: 6px; top: 5px; bottom: 5px; width: 0; border-radius: 6px;
+        background: repeating-linear-gradient(100deg, #ff8a3d 0 6px, #ff9f5a 6px 9px, #ff7a2a 9px 14px); }
+      #crayon { position: absolute; top: -12px; left: 0; width: 64px; height: 22px; transform: rotate(-22deg); transform-origin: 0 50%; }
+      #crayon .tip { position: absolute; left: 0; top: 4px; width: 0; height: 0; border-top: 7px solid transparent; border-bottom: 7px solid transparent; border-right: 14px solid #ff7a2a; }
+      #crayon .body { position: absolute; left: 13px; top: 2px; width: 50px; height: 18px; border-radius: 0 4px 4px 0; background: #ff8a3d; }
+      #crayon .wrap { position: absolute; left: 22px; top: 2px; width: 30px; height: 18px; background: #fff6e3; border-left: 3px solid #2a1f3d; border-right: 3px solid #2a1f3d; }
+      #pct { margin-top: 14px; font-size: 14px; opacity: .65; }
+      #tip { margin-top: 26px; min-height: 48px; max-width: min(560px, 84vw); text-align: center; font-size: clamp(14px, 1.9vw, 18px); line-height: 1.35; transition: opacity .35s; }
+      #tip b { color: #ffd84a; }
+      #retry { display: none; margin-top: 18px; padding: 12px 30px; border: 0; border-radius: 14px; background: #ffd23f; color: #2a1f3d; font: inherit; font-size: 18px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 0 #b8901a; }
+      #retry:active { transform: translateY(3px); box-shadow: 0 1px 0 #b8901a; }
+      /* toys peeking up from the bottom edge, bobbing a little */
+      #peek { position: absolute; left: 0; right: 0; bottom: -46px; display: flex; justify-content: space-around; pointer-events: none; }
+      #peek img { width: clamp(70px, 10vw, 130px); height: auto; animation: bob 2.6s ease-in-out infinite; filter: drop-shadow(0 -4px 6px #0007); }
+      #peek img:nth-child(2n) { animation-delay: -1.3s; } #peek img:nth-child(3n) { animation-delay: -.6s; }
+      @keyframes bob { 0%, 100% { transform: translateY(14px) rotate(-3deg); } 50% { transform: translateY(0) rotate(3deg); } }
+      #note { position: absolute; top: 14px; right: 18px; font-size: 12px; opacity: .45; }
     </style>
   </head>
   <body>
     <canvas id="unity-canvas" tabindex="-1"></canvas>
-    <div id="loader"><h1>PLAYTIME<br>HEROES</h1><p>Getting the toys out of the box…</p><div id="bar"><div id="fill"></div></div><div id="note">First load is about 110 MB · then it's cached</div></div>
-    <script src="Build/a9e49092da521d58c99ada9ab062dc21.loader.js"></script>
+    <div id="loader">
+      <h1>PLAYTIME<br>HEROES</h1>
+      <p id="status">Getting the toys out of the box…</p>
+      <div id="bar"><div id="fill"></div><div id="crayon"><div class="body"></div><div class="wrap"></div><div class="tip"></div></div></div>
+      <div id="pct">0%</div>
+      <div id="tip"></div>
+      <button id="retry" onclick="location.reload()">Try again</button>
+      <div id="peek"></div>
+      <div id="note">First load is about 110 MB · then it's cached</div>
+    </div>
+    <script src="Build/1511e55e542e15baff8d9ddbd4112363.loader.js"></script>
     <script>
-      var canvas = document.querySelector("#unity-canvas"), fill = document.querySelector("#fill"), loader = document.querySelector("#loader");
+      var canvas = document.querySelector("#unity-canvas"), loader = document.querySelector("#loader"), statusEl = document.querySelector("#status");
+      var bar = document.querySelector("#bar"), crayon = document.querySelector("#crayon"), pct = document.querySelector("#pct"), retry = document.querySelector("#retry");
+      // `fill` keeps its name: the publish script's part loader moves it too
+      var fill = document.querySelector("#fill"), lastPct = -1, lastMove = Date.now();
+      new MutationObserver(function () {
+        var w = parseFloat(fill.style.width) || 0; crayon.style.left = (6 + (bar.clientWidth - 12) * w / 100) + "px"; pct.textContent = Math.round(w) + "%";
+        if (Math.round(w) !== lastPct) { lastPct = Math.round(w); lastMove = Date.now(); }
+      }).observe(fill, { attributes: true, attributeFilter: ["style"] });
+      function showError(text) { statusEl.textContent = text; retry.style.display = "inline-block"; }
+      // stalled for 25 s: offer a retry (the download may have hung)
+      setInterval(function () { if (loader.isConnected && lastPct < 100 && Date.now() - lastMove > 25000) { statusEl.textContent = "Still loading… a slow connection? You can wait, or try again."; retry.style.display = "inline-block"; } }, 2000);
+      var tips = [
+        "Walk in <b>behind your minions</b>: towers take half damage from toys on their own.",
+        "Press <b>H</b> for the rally horn: your minions march faster and hit harder.",
+        "Press <b>B</b> to go home and heal on your pad.",
+        "Hiding in <b>tall grass</b> keeps enemies from seeing you.",
+        "Your team <b>levels up together</b>. Your super move (<b>R</b>) unlocks at level 4.",
+        "Beat a <b>bunny camp</b> and hold its circle: the bunnies join your next wave.",
+        "In the <b>Treehouse</b>, light a Lantern Altar for extra tower damage.",
+        "In the <b>Playground</b>, pull the rope in your zone to send your Toy Wagon rolling.",
+        "Pack your <b>Backpack</b> on the toy screen: items grow stronger as your team levels.",
+        "Press <b>?</b> in a match to see how to win.",
+        "Ping with <b>G</b> to show your team where to go."
+      ], ti = Math.floor(Math.random() * tips.length), tipEl = document.querySelector("#tip");
+      function nextTip() { tipEl.style.opacity = 0; setTimeout(function () { tipEl.innerHTML = tips[ti++ % tips.length]; tipEl.style.opacity = 1; }, 350); }
+      nextTip(); setInterval(nextTip, 5000);
+      var toys = ["barnaby", "rexy", "bloop", "tick", "boomer", "ember", "pogo", "mochi", "oinky", "snowy"].sort(function () { return Math.random() - 0.5; }).slice(0, 6);
+      document.querySelector("#peek").innerHTML = toys.map(function (t) { return '<img src="TemplateData/toys/' + t + '.png" alt="">'; }).join("");
       function __phStart() { createUnityInstance(canvas, {
         arguments: [],
         dataUrl: window.__phData,
         frameworkUrl: "Build/5249caf5ffe501ecd55a5597ca694cc1.framework.js.unityweb",
-        codeUrl: "Build/5c400f66dc5c8afd74f5d44afafaf0fc.wasm.unityweb",
+        codeUrl: "Build/b940f92da1894a4d8b65de147f01a98d.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "DefaultCompany",
         productName: "Playtime Heroes",
         productVersion: "0.1.0",
-      }, function (p) { fill.style.width = Math.round(p * 100) + "%"; }).then(function () {
+      }, function (p) { fill.style.width = Math.max(parseFloat(fill.style.width) || 0, Math.round(p * 100)) + "%"; if (p > 0.92) statusEl.textContent = "Setting up the playroom…"; }).then(function () {
         loader.style.opacity = 0; setTimeout(function () { loader.remove(); }, 450); canvas.focus();
       }).catch(function (message) {
-        loader.querySelector("p").textContent = "Couldn't start the game: " + message;
+        showError("Couldn't start the game: " + message);
       }); }
 
       // the data file comes in 2 parts (GitHub's 100 MB limit): fetch them, join them, then start
       (function () {
-        var parts = ["Build/97ac42fda2d541c752d4f971e9988156.data.unityweb.part0", "Build/97ac42fda2d541c752d4f971e9988156.data.unityweb.part1"], total = 105636076, got = 0, bufs = [];
+        var parts = ["Build/21c2fd83105a1ed26e03d85ce69baf19.data.unityweb.part0", "Build/21c2fd83105a1ed26e03d85ce69baf19.data.unityweb.part1"], total = 105579996, got = 0, bufs = [];
         function one(i) {
           return fetch(parts[i]).then(function (r) {
             if (!r.ok) throw new Error("HTTP " + r.status);
@@ -52,7 +106,7 @@
         }
         var chain = Promise.resolve(); parts.forEach(function (_, i) { chain = chain.then(function () { return one(i); }); });
         chain.then(function () { window.__phData = URL.createObjectURL(new Blob(bufs)); __phStart(); })
-          .catch(function (e) { loader.querySelector("p").textContent = "Couldn't download the game (" + e.message + "). Check your connection and reload."; });
+          .catch(function (e) { var t = "Couldn't download the game (" + e.message + "). Check your connection and try again."; if (window.showError) showError(t); else loader.querySelector("p").textContent = t; });
       })();
     </script>
   </body>
