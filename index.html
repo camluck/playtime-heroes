@@ -45,10 +45,14 @@
       <div id="pct">0%</div>
       <div id="tip"></div>
       <button id="retry" onclick="location.reload()">Try again</button>
+      <div id="fixes" style="display:none; margin-top:12px; font-size:15px">
+        <a href="#" id="clearcache" style="color:#ffd23f">Clear the download cache and try again</a> (keeps your progress)<br>
+        <a href="#" id="resetall" style="color:#ffb0b0; font-size:13px">Reset all game data on this device</a>
+      </div>
       <div id="peek"></div>
       <div id="note">First load is about 110 MB · then it's cached</div>
     </div>
-    <script src="Build/ccdb1e38c32bc20095fc48811024a971.loader.js"></script>
+    <script src="Build/0dbeffcd40a038450df7f471dcac058e.loader.js"></script>
     <script>
       var canvas = document.querySelector("#unity-canvas"), loader = document.querySelector("#loader"), statusEl = document.querySelector("#status");
       var bar = document.querySelector("#bar"), crayon = document.querySelector("#crayon"), pct = document.querySelector("#pct"), retry = document.querySelector("#retry");
@@ -58,9 +62,18 @@
         var w = parseFloat(fill.style.width) || 0; crayon.style.left = (6 + (bar.clientWidth - 12) * w / 100) + "px"; pct.textContent = Math.round(w) + "%";
         if (Math.round(w) !== lastPct) { lastPct = Math.round(w); lastMove = Date.now(); }
       }).observe(fill, { attributes: true, attributeFilter: ["style"] });
-      function showError(text) { statusEl.textContent = text; retry.style.display = "inline-block"; }
+      function showError(text) { statusEl.textContent = text; retry.style.display = "inline-block"; fixes.style.display = "block"; }
+      // last resorts: an old build's loader cache can leave a returning visitor stuck at 90% (the game never starts)
+      var fixes = document.querySelector("#fixes");
+      function wipe(dbs, cachesToo) {
+        var jobs = dbs.map(function (n) { return new Promise(function (r) { try { var q = indexedDB.deleteDatabase(n); q.onsuccess = q.onerror = q.onblocked = function () { r(); }; } catch (e) { r(); } setTimeout(r, 3000); }); });
+        if (cachesToo && window.caches) jobs.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }).catch(function () {}));
+        return Promise.all(jobs).then(function () { location.reload(); });
+      }
+      document.querySelector("#clearcache").onclick = function (e) { e.preventDefault(); statusEl.textContent = "Clearing…"; wipe(["UnityCache"], true); };
+      document.querySelector("#resetall").onclick = function (e) { e.preventDefault(); if (!confirm("Reset all Playtime Heroes data on this device? Your settings and anything not saved to your account will be forgotten.")) return; statusEl.textContent = "Resetting…"; try { localStorage.clear(); } catch (x) {} wipe(["UnityCache", "/idbfs"], true); };
       // stalled for 25 s: offer a retry (the download may have hung)
-      setInterval(function () { if (loader.isConnected && lastPct < 100 && Date.now() - lastMove > 25000) { statusEl.textContent = "Still loading… a slow connection? You can wait, or try again."; retry.style.display = "inline-block"; } }, 2000);
+      setInterval(function () { if (loader.isConnected && lastPct < 100 && Date.now() - lastMove > 25000) { statusEl.textContent = lastPct >= 90 ? "Almost there, but it's taking a while. You can wait, or try one of these:" : "Still loading… a slow connection? You can wait, or try again."; retry.style.display = "inline-block"; if (lastPct >= 90) fixes.style.display = "block"; } }, 2000);
       var tips = [
         "Walk in <b>behind your minions</b>: towers take half damage from toys on their own.",
         "Press <b>H</b> for the rally horn: your minions march faster and hit harder.",
@@ -82,12 +95,14 @@
         arguments: [],
         dataUrl: window.__phData,
         frameworkUrl: "Build/d47ee857d94f9d3dae96ed7179b1180d.framework.js.unityweb",
-        codeUrl: "Build/f37e77817c8d8bfcc66fe473f11bf39d.wasm.unityweb",
+        codeUrl: "Build/72958ff1cbbdda9f665816b6ea2a6f83.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         // a data file joined from parts arrives as a blob: URL, which has no ETag or Last-Modified; Safari's revalidating
         // fetch (the loader's IndexedDB cache) then hands back no body ("t.subarray" fails), so a blob is never cached here
         // (the parts are cached by the part fetcher instead)
-        cacheControl: function (url) { return url.indexOf("blob:") === 0 ? "no-store" : "must-revalidate"; },
+        // never the loader's IndexedDB cache: an old build's copy could leave a returning visitor stuck at 90%; the
+        // browser's own HTTP cache keeps the framework and code, the part fetcher's Cache API keeps the data
+        cacheControl: function (url) { return "no-store"; },
         companyName: "DefaultCompany",
         productName: "Playtime Heroes",
         productVersion: "0.1.0",
@@ -99,10 +114,10 @@
 
       // the data file comes in 2 parts (GitHub's 100 MB limit): fetch them, join them, then start
       (function () {
-        var parts = ["Build/aa5bb99d05d12c3b9d092ba550cf10b7.data.unityweb.part0", "Build/aa5bb99d05d12c3b9d092ba550cf10b7.data.unityweb.part1"], total = 105605963, got = 0, bufs = [];
+        var parts = ["Build/07b15d25a2ed9c8a9c5d7e6aea7644d3.data.unityweb.part0", "Build/07b15d25a2ed9c8a9c5d7e6aea7644d3.data.unityweb.part1"], total = 105608445, got = 0, bufs = [];
         // the parts are kept in the Cache API (one cache per build; older builds' caches are dropped), so a second visit
         // starts at once; no Cache API (or it throws): a plain fetch. No streaming body: read it whole.
-        var cacheName = "ph-data-aa5bb99d05d1", store = null;
+        var cacheName = "ph-data-07b15d25a2ed", store = null;
         function openCache() {
           if (!window.caches) return Promise.resolve(null);
           return caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf("ph-data-") === 0 && k !== cacheName; }).map(function (k) { return caches.delete(k); })); })
