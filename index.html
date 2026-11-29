@@ -48,7 +48,7 @@
       <div id="peek"></div>
       <div id="note">First load is about 110 MB · then it's cached</div>
     </div>
-    <script src="Build/8ab7977b19d9bd176f3331b095d22a00.loader.js"></script>
+    <script src="Build/52207b4986adf064966d2946b1d12984.loader.js"></script>
     <script>
       var canvas = document.querySelector("#unity-canvas"), loader = document.querySelector("#loader"), statusEl = document.querySelector("#status");
       var bar = document.querySelector("#bar"), crayon = document.querySelector("#crayon"), pct = document.querySelector("#pct"), retry = document.querySelector("#retry");
@@ -69,7 +69,7 @@
         "Your team <b>levels up together</b>. Your super move (<b>R</b>) unlocks at level 4.",
         "Beat a <b>bunny camp</b> and hold its circle: the bunnies join your next wave.",
         "In the <b>Treehouse</b>, light a Lantern Altar for extra tower damage.",
-        "In the <b>Playground</b>, pull the rope in your zone to send your Toy Wagon rolling.",
+        "In the <b>Playground</b>, win the tug and the Toy Wagon bursts open with <b>tin soldiers</b>.",
         "Pack your <b>Backpack</b> on the toy screen: items grow stronger as your team levels.",
         "Press <b>?</b> in a match to see how to win.",
         "Ping with <b>G</b> to show your team where to go."
@@ -82,7 +82,7 @@
         arguments: [],
         dataUrl: window.__phData,
         frameworkUrl: "Build/d47ee857d94f9d3dae96ed7179b1180d.framework.js.unityweb",
-        codeUrl: "Build/ceefc0aa333036c406dbbfa7e83f5117.wasm.unityweb",
+        codeUrl: "Build/84c14f61d1eaf82c6a8e9b4288a06325.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         // a data file joined from parts arrives as a blob: URL, which has no ETag or Last-Modified; Safari's revalidating
         // fetch (the loader's IndexedDB cache) then hands back no body ("t.subarray" fails), so a blob is never cached here
@@ -99,10 +99,10 @@
 
       // the data file comes in 2 parts (GitHub's 100 MB limit): fetch them, join them, then start
       (function () {
-        var parts = ["Build/c70760306107af3d5221b0db2539ab3d.data.unityweb.part0", "Build/c70760306107af3d5221b0db2539ab3d.data.unityweb.part1"], total = 105639277, got = 0, bufs = [];
+        var parts = ["Build/9fa5d9af50d8003b7da4e072cee259de.data.unityweb.part0", "Build/9fa5d9af50d8003b7da4e072cee259de.data.unityweb.part1"], total = 105644098, got = 0, bufs = [];
         // the parts are kept in the Cache API (one cache per build; older builds' caches are dropped), so a second visit
         // starts at once; no Cache API (or it throws): a plain fetch. No streaming body: read it whole.
-        var cacheName = "ph-data-c70760306107", store = null;
+        var cacheName = "ph-data-9fa5d9af50d8", store = null;
         function openCache() {
           if (!window.caches) return Promise.resolve(null);
           return caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf("ph-data-") === 0 && k !== cacheName; }).map(function (k) { return caches.delete(k); })); })
