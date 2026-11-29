@@ -92,9 +92,6 @@ A few favourites:
 - 🚂 **Tootles** (Tank): lays a train track your whole team can ride.
 - 🟢 **Gloopy** (Assassin): slime that splits in two and oozes under fences.
 
-> **New toys:** Gloopy, Tootles, Melody, Pogo, Ember, Oinky, Crinkle, Rover, Snowy, Twisty, Sgt. Sprocket,
-> Piñata and Walkie & Talkie join in the next update.
-
 <img src="readme/pick.jpg" alt="The Pick your toy screen with the toy grid, role filters and Captain Kapow's card">
 
 ## Settings and safety
