@@ -20,15 +20,15 @@
   </head>
   <body>
     <canvas id="unity-canvas" tabindex="-1"></canvas>
-    <div id="loader"><h1>PLAYTIME<br>HEROES</h1><p>Getting the toys out of the box…</p><div id="bar"><div id="fill"></div></div><div id="note">First load is about 80 MB · then it's cached</div></div>
-    <script src="Build/2ac73a87ad8f84c6755a379878bffc0a.loader.js"></script>
+    <div id="loader"><h1>PLAYTIME<br>HEROES</h1><p>Getting the toys out of the box…</p><div id="bar"><div id="fill"></div></div><div id="note">First load is about 110 MB · then it's cached</div></div>
+    <script src="Build/692d53205e0d1a1ddf538cc55df44f52.loader.js"></script>
     <script>
       var canvas = document.querySelector("#unity-canvas"), fill = document.querySelector("#fill"), loader = document.querySelector("#loader");
-      createUnityInstance(canvas, {
+      function __phStart() { createUnityInstance(canvas, {
         arguments: [],
-        dataUrl: "Build/aebede89e45470f44cd47bde06bd3ba0.data.unityweb",
+        dataUrl: window.__phData,
         frameworkUrl: "Build/5249caf5ffe501ecd55a5597ca694cc1.framework.js.unityweb",
-        codeUrl: "Build/5bbce2e3df6818b1eeb457429ecdbb89.wasm.unityweb",
+        codeUrl: "Build/1944c1aa0ded9dcfd360f7eb6082f030.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "DefaultCompany",
         productName: "Playtime Heroes",
@@ -37,7 +37,23 @@
         loader.style.opacity = 0; setTimeout(function () { loader.remove(); }, 450); canvas.focus();
       }).catch(function (message) {
         loader.querySelector("p").textContent = "Couldn't start the game: " + message;
-      });
+      }); }
+
+      // the data file comes in 2 parts (GitHub's 100 MB limit): fetch them, join them, then start
+      (function () {
+        var parts = ["Build/fb01a14b5848336a3bcd13b224d23865.data.unityweb.part0", "Build/fb01a14b5848336a3bcd13b224d23865.data.unityweb.part1"], total = 105524243, got = 0, bufs = [];
+        function one(i) {
+          return fetch(parts[i]).then(function (r) {
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            var rd = r.body.getReader(), chunks = [];
+            function pump() { return rd.read().then(function (x) { if (x.done) { bufs[i] = new Blob(chunks); return; } chunks.push(x.value); got += x.value.length; fill.style.width = Math.round(got / total * 90) + "%"; return pump(); }); }
+            return pump();
+          });
+        }
+        var chain = Promise.resolve(); parts.forEach(function (_, i) { chain = chain.then(function () { return one(i); }); });
+        chain.then(function () { window.__phData = URL.createObjectURL(new Blob(bufs)); __phStart(); })
+          .catch(function (e) { loader.querySelector("p").textContent = "Couldn't download the game (" + e.message + "). Check your connection and reload."; });
+      })();
     </script>
   </body>
 </html>
