@@ -52,7 +52,7 @@
       <div id="peek"></div>
       <div id="note">First load is about 110 MB · then it's cached</div>
     </div>
-    <script src="Build/07caa144ae9d54a87ab329ab553a13fa.loader.js"></script>
+    <script src="Build/0cc013fc02aaf53aac739bcd7e1b0f69.loader.js"></script>
     <script>
       var canvas = document.querySelector("#unity-canvas"), loader = document.querySelector("#loader"), statusEl = document.querySelector("#status");
       var bar = document.querySelector("#bar"), crayon = document.querySelector("#crayon"), pct = document.querySelector("#pct"), retry = document.querySelector("#retry");
@@ -77,6 +77,7 @@
       var tips = [
         "Walk in <b>behind your minions</b>: towers take half damage from toys on their own.",
         "Press <b>H</b> for the rally horn: your minions march faster and hit harder.",
+        "Your <b>heal pad</b> heals you fast and recharges your moves <b>3× faster</b>.",
         "Press <b>B</b> to go home and heal on your pad.",
         "Hiding in <b>tall grass</b> keeps enemies from seeing you.",
         "Your team <b>levels up together</b>. Your super move (<b>R</b>) unlocks at level 4.",
@@ -90,12 +91,33 @@
       function nextTip() { tipEl.style.opacity = 0; setTimeout(function () { tipEl.innerHTML = tips[ti++ % tips.length]; tipEl.style.opacity = 1; }, 350); }
       nextTip(); setInterval(nextTip, 5000);
       var toys = ["barnaby", "rexy", "bloop", "tick", "boomer", "ember", "pogo", "mochi", "oinky", "snowy"].sort(function () { return Math.random() - 0.5; }).slice(0, 6);
+      // once per device: delete the old loader cache an earlier build left behind (3 s at most; blocked by another tab: go on
+      // and try again next visit; the game no longer opens it either way)
+      window.__phPrep = (function () {
+        try { if (localStorage.getItem("ph.unitycache.gone") || !window.indexedDB) return Promise.resolve(); } catch (e) { return Promise.resolve(); }
+        return new Promise(function (r) {
+          var done = function () { try { localStorage.setItem("ph.unitycache.gone", "1"); } catch (e) {} r(); };
+          try { var q = indexedDB.deleteDatabase("UnityCache"); q.onsuccess = done; q.onerror = q.onblocked = function () { r(); }; } catch (e) { r(); }
+          setTimeout(r, 3000);
+        });
+      })();
       document.querySelector("#peek").innerHTML = toys.map(function (t) { return '<img src="TemplateData/toys/' + t + '.png" alt="">'; }).join("");
-      function __phStart() { createUnityInstance(canvas, {
+      // the loader picks its IndexedDB cache ("UnityCache") whenever the config has a company and a product name, whatever
+      // cacheControl says, and opening an old build's copy hangs at 90%. It also puts defaults back for empty names. So
+      // each name answers its "missing?" check once, then reads as empty when it's copied into the Module: the plain
+      // fetch is used. The save (/idbfs) doesn't depend on the names.
+      function noUnityCache(cfg) {
+        ["companyName", "productName"].forEach(function (k) {
+          var reads = 0;
+          Object.defineProperty(cfg, k, { enumerable: true, configurable: true, get: function () { return reads++ === 0 ? "Playtime Heroes" : ""; } });
+        });
+        return cfg;
+      }
+      function __phStart() { createUnityInstance(canvas, noUnityCache({
         arguments: [],
         dataUrl: window.__phData,
         frameworkUrl: "Build/d47ee857d94f9d3dae96ed7179b1180d.framework.js.unityweb",
-        codeUrl: "Build/0bd7a8ee336e2d96475d0a0b71836aa9.wasm.unityweb",
+        codeUrl: "Build/23e42e6192c4df7482cbe53103d84ef3.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         // a data file joined from parts arrives as a blob: URL, which has no ETag or Last-Modified; Safari's revalidating
         // fetch (the loader's IndexedDB cache) then hands back no body ("t.subarray" fails), so a blob is never cached here
@@ -103,21 +125,19 @@
         // never the loader's IndexedDB cache: an old build's copy could leave a returning visitor stuck at 90%; the
         // browser's own HTTP cache keeps the framework and code, the part fetcher's Cache API keeps the data
         cacheControl: function (url) { return "no-store"; },
-        companyName: "DefaultCompany",
-        productName: "Playtime Heroes",
         productVersion: "0.1.0",
-      }, function (p) { fill.style.width = Math.max(parseFloat(fill.style.width) || 0, Math.round(p * 100)) + "%"; if (p > 0.92) statusEl.textContent = "Setting up the playroom…"; }).then(function () {
+      }), function (p) { fill.style.width = Math.max(parseFloat(fill.style.width) || 0, Math.round(p * 100)) + "%"; if (p > 0.92) statusEl.textContent = "Setting up the playroom…"; }).then(function () {
         loader.style.opacity = 0; setTimeout(function () { loader.remove(); }, 450); canvas.focus();
       }).catch(function (message) {
         showError("Couldn't start the game: " + message);
       }); }
 
-      // the data file comes in 2 parts (GitHub's 100 MB limit): fetch them, join them, then start
+      // the data file comes in 5 parts (GitHub's 100 MB limit): fetch them, join them, then start
       (function () {
-        var parts = ["Build/d7506fa975e47161f70e5cd7d1104d00.data.unityweb.part0", "Build/d7506fa975e47161f70e5cd7d1104d00.data.unityweb.part1"], total = 105595338, got = 0, bufs = [];
+        var parts = ["Build/d096d6cef33edc11b18cc0f1d97cc2d0.data.unityweb.gz.part0", "Build/d096d6cef33edc11b18cc0f1d97cc2d0.data.unityweb.gz.part1", "Build/d096d6cef33edc11b18cc0f1d97cc2d0.data.unityweb.gz.part2", "Build/d096d6cef33edc11b18cc0f1d97cc2d0.data.unityweb.gz.part3", "Build/d096d6cef33edc11b18cc0f1d97cc2d0.data.unityweb.gz.part4"], total = 438682772, got = 0, bufs = [];
         // the parts are kept in the Cache API (one cache per build; older builds' caches are dropped), so a second visit
         // starts at once; no Cache API (or it throws): a plain fetch. No streaming body: read it whole.
-        var cacheName = "ph-data-d7506fa975e4", store = null;
+        var cacheName = "ph-data-d096d6cef33e", store = null;
         function openCache() {
           if (!window.caches) return Promise.resolve(null);
           return caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf("ph-data-") === 0 && k !== cacheName; }).map(function (k) { return caches.delete(k); })); })
@@ -141,8 +161,14 @@
             });
           });
         }
+        // the parts are gzip: unpack them with the browser's DecompressionStream (no support: say so)
+        function unpack(gz) {
+          if (!window.DecompressionStream) throw new Error("this browser is too old to unpack the game");
+          statusEl.textContent = "Unpacking the toys…";
+          return new Response(gz.stream().pipeThrough(new DecompressionStream("gzip"))).blob();
+        }
         var chain = openCache().then(function (c) { store = c; }); parts.forEach(function (_, i) { chain = chain.then(function () { return one(i); }); });
-        chain.then(function () { window.__phData = URL.createObjectURL(new Blob(bufs)); __phStart(); })
+        chain.then(function () { return window.__phPrep; }).then(function () { return unpack(new Blob(bufs)); }).then(function (plain) { window.__phData = URL.createObjectURL(plain); __phStart(); })
           .catch(function (e) { var t = "Couldn't download the game (" + e.message + "). Check your connection and try again."; if (window.showError) showError(t); else loader.querySelector("p").textContent = t; });
       })();
     </script>
