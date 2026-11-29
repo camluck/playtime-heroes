@@ -48,7 +48,7 @@
       <div id="peek"></div>
       <div id="note">First load is about 110 MB · then it's cached</div>
     </div>
-    <script src="Build/f950f2b2893b73139a1635d05fac4809.loader.js"></script>
+    <script src="Build/b8496ed59465036e72f1cda96922ed19.loader.js"></script>
     <script>
       var canvas = document.querySelector("#unity-canvas"), loader = document.querySelector("#loader"), statusEl = document.querySelector("#status");
       var bar = document.querySelector("#bar"), crayon = document.querySelector("#crayon"), pct = document.querySelector("#pct"), retry = document.querySelector("#retry");
@@ -82,8 +82,12 @@
         arguments: [],
         dataUrl: window.__phData,
         frameworkUrl: "Build/d47ee857d94f9d3dae96ed7179b1180d.framework.js.unityweb",
-        codeUrl: "Build/e2d7d867f06a472bc8d9a33b19c63ee1.wasm.unityweb",
+        codeUrl: "Build/2f9c57eb8d942c7f691efae042d15087.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
+        // a data file joined from parts arrives as a blob: URL, which has no ETag or Last-Modified; Safari's revalidating
+        // fetch (the loader's IndexedDB cache) then hands back no body ("t.subarray" fails), so a blob is never cached here
+        // (the parts are cached by the part fetcher instead)
+        cacheControl: function (url) { return url.indexOf("blob:") === 0 ? "no-store" : "must-revalidate"; },
         companyName: "DefaultCompany",
         productName: "Playtime Heroes",
         productVersion: "0.1.0",
@@ -95,16 +99,34 @@
 
       // the data file comes in 2 parts (GitHub's 100 MB limit): fetch them, join them, then start
       (function () {
-        var parts = ["Build/79575f3dd952a53a3f682ca19b354f8b.data.unityweb.part0", "Build/79575f3dd952a53a3f682ca19b354f8b.data.unityweb.part1"], total = 105621030, got = 0, bufs = [];
+        var parts = ["Build/eaa03950da85cf1c1200fc15ac9ef8aa.data.unityweb.part0", "Build/eaa03950da85cf1c1200fc15ac9ef8aa.data.unityweb.part1"], total = 105643579, got = 0, bufs = [];
+        // the parts are kept in the Cache API (one cache per build; older builds' caches are dropped), so a second visit
+        // starts at once; no Cache API (or it throws): a plain fetch. No streaming body: read it whole.
+        var cacheName = "ph-data-eaa03950da85", store = null;
+        function openCache() {
+          if (!window.caches) return Promise.resolve(null);
+          return caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf("ph-data-") === 0 && k !== cacheName; }).map(function (k) { return caches.delete(k); })); })
+            .then(function () { return caches.open(cacheName); }).catch(function () { return null; });
+        }
+        function read(r, i) {
+          if (!r.body || !r.body.getReader) return r.blob().then(function (b) { bufs[i] = b; got += b.size; fill.style.width = Math.round(got / total * 90) + "%"; });
+          var rd = r.body.getReader(), chunks = [];
+          function pump() { return rd.read().then(function (x) { if (x.done) { bufs[i] = new Blob(chunks); return; } chunks.push(x.value); got += x.value.length; fill.style.width = Math.round(got / total * 90) + "%"; return pump(); }); }
+          return pump();
+        }
         function one(i) {
-          return fetch(parts[i]).then(function (r) {
-            if (!r.ok) throw new Error("HTTP " + r.status);
-            var rd = r.body.getReader(), chunks = [];
-            function pump() { return rd.read().then(function (x) { if (x.done) { bufs[i] = new Blob(chunks); return; } chunks.push(x.value); got += x.value.length; fill.style.width = Math.round(got / total * 90) + "%"; return pump(); }); }
-            return pump();
+          var url = parts[i];
+          var hit = store ? store.match(url).catch(function () { return null; }) : Promise.resolve(null);
+          return hit.then(function (c) {
+            if (c) return read(c, i);
+            return fetch(url).then(function (r) {
+              if (!r.ok) throw new Error("HTTP " + r.status);
+              if (store) { try { var copy = r.clone(); store.put(url, copy).catch(function () {}); } catch (e) {} }
+              return read(r, i);
+            });
           });
         }
-        var chain = Promise.resolve(); parts.forEach(function (_, i) { chain = chain.then(function () { return one(i); }); });
+        var chain = openCache().then(function (c) { store = c; }); parts.forEach(function (_, i) { chain = chain.then(function () { return one(i); }); });
         chain.then(function () { window.__phData = URL.createObjectURL(new Blob(bufs)); __phStart(); })
           .catch(function (e) { var t = "Couldn't download the game (" + e.message + "). Check your connection and try again."; if (window.showError) showError(t); else loader.querySelector("p").textContent = t; });
       })();
