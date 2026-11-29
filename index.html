@@ -95,7 +95,7 @@
 
       // the data file comes in 2 parts (GitHub's 100 MB limit): fetch them, join them, then start
       (function () {
-        var parts = ["Build/4180ee7663d5878324b063ac4b88104d.data.unityweb.part0", "Build/4180ee7663d5878324b063ac4b88104d.data.unityweb.part1"], total = 105583151, got = 0, bufs = [];
+        var parts = ["Build/189a8d54f1ef3a7fe92f1923186557e7.data.unityweb.part0", "Build/189a8d54f1ef3a7fe92f1923186557e7.data.unityweb.part1"], total = 105580950, got = 0, bufs = [];
         function one(i) {
           return fetch(parts[i]).then(function (r) {
             if (!r.ok) throw new Error("HTTP " + r.status);
