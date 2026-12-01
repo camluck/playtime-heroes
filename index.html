@@ -4,6 +4,22 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes">
     <title>Playtime Heroes</title>
+    <!-- link previews (Discord, iMessage, Slack…): static, since they don't run the page's script -->
+    <meta name="description" content="Join my party! Kids' 3v3 toy battles in your browser.">
+    <meta name="theme-color" content="#ffd84a">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Playtime Heroes">
+    <meta property="og:title" content="Playtime Heroes">
+    <meta property="og:description" content="Join my party! Kids' 3v3 toy battles in your browser.">
+    <meta property="og:url" content="https://camluck.github.io/playtime-heroes/">
+    <meta property="og:image" content="https://camluck.github.io/playtime-heroes/TemplateData/og_image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Playtime Heroes: a row of toys under party bunting">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Playtime Heroes">
+    <meta name="twitter:description" content="Join my party! Kids' 3v3 toy battles in your browser.">
+    <meta name="twitter:image" content="https://camluck.github.io/playtime-heroes/TemplateData/og_image.png">
     <style>
       /* the whole window is the game; until it's ready: a cozy loading card with a crayon drawing the progress line,
          a tip that changes every few seconds, toys peeking up from the bottom, and a Try again button if it stalls */
@@ -52,7 +68,7 @@
       <div id="peek"></div>
       <div id="note">First load is about 110 MB · then it's cached</div>
     </div>
-    <script src="Build/dff71c96092d747fa197ed223fb48d32.loader.js"></script>
+    <script src="Build/016101dbe65cf1676ddc7da2c6a6d754.loader.js"></script>
     <script>
       var canvas = document.querySelector("#unity-canvas"), loader = document.querySelector("#loader"), statusEl = document.querySelector("#status");
       var bar = document.querySelector("#bar"), crayon = document.querySelector("#crayon"), pct = document.querySelector("#pct"), retry = document.querySelector("#retry");
@@ -116,8 +132,8 @@
       function __phStart() { createUnityInstance(canvas, noUnityCache({
         arguments: [],
         dataUrl: window.__phData,
-        frameworkUrl: "Build/d1df96a15925d343c467c3937d0fe44a.framework.js.unityweb",
-        codeUrl: "Build/8333c6bc6c52078948b3edd4b89ff90a.wasm.unityweb",
+        frameworkUrl: "Build/c87486b058a26a4bdb4b6899ca905b85.framework.js.unityweb",
+        codeUrl: "Build/7b1f7b1b236509be0fd2e86ebe7be784.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         // a data file joined from parts arrives as a blob: URL, which has no ETag or Last-Modified; Safari's revalidating
         // fetch (the loader's IndexedDB cache) then hands back no body ("t.subarray" fails), so a blob is never cached here
@@ -134,10 +150,10 @@
 
       // the data file comes in 1 parts (GitHub's 100 MB limit): fetch them, join them, then start
       (function () {
-        var parts = ["Build/df7a68ff26b3cd6c59bde0265fef8edb.data.unityweb.gz.part0"], total = 77676197, got = 0, bufs = [];
+        var parts = ["Build/eb6af47b2831a4da2c14f1ae219e22be.data.unityweb.gz.part0"], total = 77676991, got = 0, bufs = [];
         // the parts are kept in the Cache API (one cache per build; older builds' caches are dropped), so a second visit
         // starts at once; no Cache API (or it throws): a plain fetch. No streaming body: read it whole.
-        var cacheName = "ph-data-df7a68ff26b3", store = null;
+        var cacheName = "ph-data-eb6af47b2831", store = null;
         function openCache() {
           if (!window.caches) return Promise.resolve(null);
           return caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf("ph-data-") === 0 && k !== cacheName; }).map(function (k) { return caches.delete(k); })); })
