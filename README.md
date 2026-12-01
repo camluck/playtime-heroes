@@ -9,7 +9,7 @@
 A bite-sized 3v3 battle arena game where teddy bears, rubber ducks, toy rockets and juice boxes
 fight it out across a school after dark. Free, in your browser, no download.
 
-### [▶ Play now](https://camluck.github.io/playtime-heroes-play/)
+### [▶ Play now](https://camluck.github.io/playtime-heroes/)
 
 </div>
 
@@ -111,4 +111,4 @@ A few favourites:
 
 ## Feedback
 
-Found a bug or have an idea for a toy? [Open an issue](https://github.com/camluck/playtime-heroes-play/issues).
+Found a bug or have an idea for a toy? [Open an issue](https://github.com/camluck/playtime-heroes/issues).
