@@ -68,7 +68,7 @@
       <div id="peek"></div>
       <div id="note">First load is about 110 MB · then it's cached</div>
     </div>
-    <script src="Build/cb482877e0c29ef641e22ec8396064ff.loader.js"></script>
+    <script src="Build/1643b8c094c15640d1e2d886541c21f5.loader.js"></script>
     <script>
       var canvas = document.querySelector("#unity-canvas"), loader = document.querySelector("#loader"), statusEl = document.querySelector("#status");
       var bar = document.querySelector("#bar"), crayon = document.querySelector("#crayon"), pct = document.querySelector("#pct"), retry = document.querySelector("#retry");
@@ -132,8 +132,8 @@
       function __phStart() { createUnityInstance(canvas, noUnityCache({
         arguments: [],
         dataUrl: window.__phData,
-        frameworkUrl: "Build/3a5fec08f7c3df6a05221b73c3b6cb3e.framework.js",
-        codeUrl: "Build/f51b0617ed13c3bc964475f83d9194a8.wasm",
+        frameworkUrl: "Build/edb34ae7ff2e461de345dfd9ee46c1bf.framework.js",
+        codeUrl: "Build/e2cd435b4bcdbead759d4dec9b517d8e.wasm",
         streamingAssetsUrl: "StreamingAssets",
         // a data file joined from parts arrives as a blob: URL, which has no ETag or Last-Modified; Safari's revalidating
         // fetch (the loader's IndexedDB cache) then hands back no body ("t.subarray" fails), so a blob is never cached here
@@ -151,10 +151,10 @@
 
       // the data file comes in 1 parts (GitHub's 100 MB limit): fetch them, join them, then start
       (function () {
-        var parts = ["Build/dc7ae96abbe0567f7f08e222dc4c11b6.data.unityweb.gz.part0"], total = 62873373, got = 0, bufs = [];
+        var parts = ["Build/dcb5367de596aaa311615dcb502bfecf.data.unityweb.gz.part0"], total = 62874307, got = 0, bufs = [];
         // the parts are kept in the Cache API (one cache per build; older builds' caches are dropped), so a second visit
         // starts at once; no Cache API (or it throws): a plain fetch. No streaming body: read it whole.
-        var cacheName = "ph-data-dc7ae96abbe0", store = null;
+        var cacheName = "ph-data-dcb5367de596", store = null;
         function openCache() {
           if (!window.caches) return Promise.resolve(null);
           return caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf("ph-data-") === 0 && k !== cacheName; }).map(function (k) { return caches.delete(k); })); })
